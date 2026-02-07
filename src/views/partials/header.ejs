@@ -1,0 +1,99 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title || 'FitQuest Pro' %></title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/styles.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js" defer></script>
+  <script src="/static/js/interactive.js" defer></script>
+</head>
+<body data-logged-in="<%= currentUser ? 'true' : 'false' %>">
+  <nav class="nav">
+    <a href="/dashboard" class="nav-brand" style="text-decoration: none; color: inherit; cursor: pointer;">
+      <i class="fas fa-dumbbell"></i> FitQuest Pro
+    </a>
+    <div class="nav-links">
+  <% if (currentUser) { %>
+        <a href="/leaderboard"><i class="fas fa-trophy"></i> Leaderboard</a>
+        <% if (currentUser.role !== 'trainer') { %>
+        <a href="/tasks"><i class="fas fa-list-check"></i> Tasks</a>
+        <a href="/workouts/log"><i class="fas fa-plus"></i> Log Workout</a>
+        <a href="/chat" id="chat-link" style="position: relative;">
+          <i class="fas fa-user-md"></i> My trainers
+          <span id="unread-badge" style="display:none;position:absolute;top:-8px;right:-8px;background:linear-gradient(135deg,#ef4444,#dc2626);color:white;border-radius:50%;width:20px;height:20px;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(239,68,68,0.4);"></span>
+        </a>
+        <% } else { %>
+        <a href="/chat" id="chat-link" style="position: relative;">
+          <i class="fas fa-users"></i> My trainees
+          <span id="unread-badge" style="display:none;position:absolute;top:-8px;right:-8px;background:linear-gradient(135deg,#ef4444,#dc2626);color:white;border-radius:50%;width:20px;height:20px;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(239,68,68,0.4);"></span>
+        </a>
+        <% } %>
+        <a href="/profile" class="nav-user" style="display:inline-flex;align-items:center;gap:8px;">
+          <span class="user-avatar" style="width:28px;height:28px;font-size:12px;border-width:1px;">
+            <% if (currentUser.avatarUrl) { %>
+              <img src="<%= currentUser.avatarUrl %>" alt="avatar" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />
+            <% } else { %>
+              <%= currentUser.name.charAt(0).toUpperCase() %>
+            <% } %>
+          </span>
+          <span style="color:#e5e7eb;font-weight:600;"><%= currentUser.name %></span>
+          <% if (currentUser.role === 'trainer') { %>
+          <span style="background: linear-gradient(135deg, #6366f1, #8b5cf6); padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: bold;">MD</span>
+          <% } %>
+        </a>
+        <button class="linklike" id="logout-btn" type="button"><i class="fas fa-sign-out-alt"></i> Logout</button>
+      <% } else { %>
+        <a href="/auth/login"><i class="fas fa-sign-in-alt"></i> Login</a>
+        <a href="/auth/register"><i class="fas fa-user-plus"></i> Register</a>
+        <a href="/auth/register-trainer"><i class="fas fa-user-md"></i> trainer Register</a>
+      <% } %>
+    </div>
+  </nav>
+  
+  <% if (currentUser) { %>
+  <script>
+    // Update unread message count
+    async function updateUnreadCount() {
+      try {
+        const token = document.cookie.split('; ').find(row => row.startsWith('auth_token='))?.split('=')[1];
+        if (!token) return;
+        
+        const response = await fetch('/chat/unread-count', {
+          headers: { 'Authorization': `Bearer ${token}` },
+          credentials: 'include'
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          const badge = document.getElementById('unread-badge');
+          if (badge && data.count > 0) {
+            badge.textContent = data.count > 99 ? '99+' : data.count;
+            badge.style.display = 'flex';
+          } else if (badge) {
+            badge.style.display = 'none';
+          }
+        }
+      } catch (err) {
+        console.error('Failed to fetch unread count:', err);
+      }
+    }
+    
+    // Update on page load
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', updateUnreadCount);
+    } else {
+      updateUnreadCount();
+    }
+    
+    // Update every 30 seconds
+    setInterval(updateUnreadCount, 30000);
+  </script>
+  <% } %>
+  
+  <div class="container">
+    

@@ -1,0 +1,117 @@
+﻿<%- include('partials/header') %>
+
+<!-- Personalized Greeting Section -->
+<div class="greeting-section" style="margin-bottom: 32px; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(236, 72, 153, 0.1)); border: 1px solid rgba(99, 102, 241, 0.2); position: relative; overflow: hidden;">
+  <div style="position: relative; z-index: 1;">
+    <div class="greeting-content" style="display: flex; align-items: center; gap: 20px;">
+      <div class="user-avatar" style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #ec4899); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold; box-shadow: 0 8px 32px rgba(99, 102, 241, 0.3);">
+        <%= currentUser ? currentUser.name.charAt(0).toUpperCase() : 'A' %>
+      </div>
+      <div class="greeting-text">
+        <h2 style="font-size: 2rem; font-weight: 700; margin: 0; background: linear-gradient(135deg, #6366f1, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+          Welcome, <%= currentUser ? currentUser.name : 'Athlete' %>! 👋
+        </h2>
+        <p style="color: #94a3b8; font-size: 16px; margin: 8px 0 0 0;">Ready to crush your fitness goals today?</p>
+      </div>
+      <div class="quick-stats" style="margin-left: auto; text-align: center;">
+        <div style="font-size: 24px; font-weight: bold; background: linear-gradient(135deg, #10b981, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+          Level <%= Math.floor((currentUser ? currentUser.xp : 0) / 100) + 1 %>
+        </div>
+        <div style="font-size: 12px; color: #94a3b8;">Fitness Level</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Profile Quick Actions -->
+<div class="profile-actions" style="margin-bottom: 24px; display: flex; gap: 12px; flex-wrap: wrap;">
+  <a href="/profile" class="btn pulse-glow" style="padding: 12px 20px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; text-decoration: none;">
+    <i class="fas fa-user bounce-icon"></i> View Profile
+  </a>
+  <a href="/workouts/log" class="btn attention-grabber" style="padding: 12px 20px; background: linear-gradient(135deg, #10b981, #06b6d4); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; text-decoration: none;">
+    <i class="fas fa-plus bounce-icon"></i> Log Workout
+  </a>
+  <a href="/leaderboard" class="btn shake-attention" style="padding: 12px 20px; background: linear-gradient(135deg, #f59e0b, #ef4444); color: white; border: none; border-radius: 12px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; gap: 8px; text-decoration: none;">
+    <i class="fas fa-trophy bounce-icon"></i> Leaderboard
+  </a>
+</div>
+
+<div class="stats">
+  <div class="card interactive-card stats-card-breathing">
+    <div class="label glow-text-dynamic"><i class="fas fa-star" style="color: #6366f1;"></i> Total XP</div>
+    <div class="value" style="color: #6366f1;"><%= currentUser ? currentUser.xp : 0 %></div>
+    <div class="xp-progress-container">
+      <div class="progress-bar xp-progress-bar" data-percentage="<%= currentUser ? (currentUser.xp % 100) : 0 %>"></div>
+    </div>
+    <div style="margin-top: 4px; font-size: 10px; color: #94a3b8;">
+      <%= currentUser ? (currentUser.xp % 100) : 0 %>/100 XP to next level ⚡
+    </div>
+  </div>
+  
+  <div class="card interactive-card stats-card-breathing">
+    <div class="label glow-text-dynamic"><i class="fas fa-fire" style="color: #ef4444;"></i> Current Streak</div>
+    <div class="value" style="color: #ef4444;"><%= currentUser ? currentUser.currentStreak : 0 %></div>
+    <div style="margin-top: 8px; font-size: 12px; color: #94a3b8;">
+      🔥 Keep it burning! Daily consistency pays off
+    </div>
+  </div>
+  
+  <div class="card interactive-card stats-card-breathing">
+    <div class="label glow-text-dynamic"><i class="fas fa-dumbbell" style="color: #10b981;"></i> Workouts</div>
+    <div class="value" style="color: #10b981;"><%= workouts ? workouts.length : 0 %></div>
+    <div style="margin-top: 8px; font-size: 12px; color: #94a3b8;">
+      💪 Total sessions completed
+    </div>
+  </div>
+  
+  <div class="card interactive-card stats-card-breathing">
+    <div class="label glow-text-dynamic"><i class="fas fa-medal" style="color: #f59e0b;"></i> Level</div>
+    <div class="value" style="color: #f59e0b;"><%= Math.floor((currentUser ? currentUser.xp : 0) / 100) + 1 %></div>
+    <div style="margin-top: 8px; font-size: 12px; color: #94a3b8;">
+      🏅 Your fitness level
+    </div>
+  </div>
+</div>
+
+<div class="grid two">
+  <div class="card">
+    <h3>Recent Workouts</h3>
+    <% if (workouts && workouts.length > 0) { %>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Duration</th>
+            <th>Calories</th>
+            <th>XP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% workouts.slice(0, 5).forEach(workout => { %>
+            <tr>
+              <td><%= new Date(workout.date).toLocaleDateString() %></td>
+              <td><%= workout.type %></td>
+              <td><%= workout.durationMinutes %> min</td>
+              <td><%= workout.calories || 0 %></td>
+              <td><%= (workout.calories && workout.calories > 0) ? Math.max(1, Math.round(workout.calories / 100)) : Math.ceil((workout.durationMinutes||0)/30)*10 %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } else { %>
+  <p>No workouts yet. <a href="/workouts/log" class="btn">Log your first workout!</a></p>
+    <% } %>
+  </div>
+
+  <div class="card">
+    <h3>Quick Actions</h3>
+    <div style="display: flex; flex-direction: column; gap: 12px;">
+  <a href="/workouts/log" class="btn">Log New Workout</a>
+      <a href="/leaderboard" class="btn secondary">View Leaderboard</a>
+      <a href="/profile" class="btn secondary">Update Profile</a>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

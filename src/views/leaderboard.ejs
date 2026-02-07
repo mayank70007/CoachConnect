@@ -1,0 +1,133 @@
+﻿<%- include('partials/header') %>
+
+<div class="container">
+  <!-- Header -->
+  <div style="margin-bottom: 24px; text-align: center;">
+    <h2 style="font-size: 2.25rem; font-weight: 800; margin-bottom: 6px; background: linear-gradient(135deg, #f59e0b, #ec4899); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+      <i class="fas fa-trophy"></i> Leaderboard
+    </h2>
+    <p style="color: #94a3b8;">Compete with the community and climb the ranks</p>
+  </div>
+
+  <div class="grid two">
+    <!-- XP Champions -->
+    <div class="card leaderboard-card">
+      <h3 style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+        <span><i class="fas fa-star" style="color:#f59e0b"></i> XP Champions</span>
+        <span style="font-size: 12px; color: var(--text-muted);">Hall of Fame</span>
+      </h3>
+      <ul class="leader">
+        <% topXP.forEach((u, index) => { %>
+          <li class="ranking-item rank-<%= index + 1 %> <%= index < 3 ? 'top3' : '' %>" data-rank="<%= index + 1 %>">
+            <div class="rank-badge"><%= index + 1 %></div>
+
+            <div style="display:flex; align-items:center; gap:16px; margin-left: 16px;">
+              <div class="user-avatar"><i class="fas fa-user"></i></div>
+
+              <div style="flex:1;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                  <h4 style="margin:0; font-size:18px; font-weight:600;">
+                    <%= u.name %>
+                    <% if (index === 0) { %>
+                      <i class="fas fa-crown" style="color:#f59e0b; margin-left:6px;"></i>
+                    <% } else if (index === 1) { %>
+                      <i class="fas fa-medal" style="color:#94a3b8; margin-left:6px;"></i>
+                    <% } else if (index === 2) { %>
+                      <i class="fas fa-medal" style="color:#cd7c0f; margin-left:6px;"></i>
+                    <% } %>
+                  </h4>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="color:#f59e0b; font-weight:700; font-size:18px;"><%= u.xp %> XP</span>
+                  </div>
+                </div>
+
+                <div class="xp-progress">
+                  <div class="xp-progress-bar" data-width="<%= (u.xp % 100) %>"></div>
+                </div>
+
+                <div style="display:flex; gap: 16px; font-size: 14px; color: var(--text-muted);">
+                  <span><i class="fas fa-fire"></i> <%= u.currentStreak || 0 %> day streak</span>
+                  <span><i class="fas fa-trophy"></i> Level <%= Math.floor(u.xp / 100) + 1 %></span>
+                </div>
+              </div>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+
+    <!-- Streak Masters -->
+    <div class="card leaderboard-card">
+      <h3 style="margin-bottom: 16px; display: flex; align-items: center; justify-content: space-between;">
+        <span><i class="fas fa-fire" style="color:#ec4899"></i> Streak Masters</span>
+        <span style="font-size: 12px; color: var(--text-muted);">Consistency Kings</span>
+      </h3>
+      <ul class="leader">
+        <% topStreak.forEach((u, index) => { %>
+          <li class="ranking-item rank-<%= index + 1 %> <%= index < 3 ? 'top3' : '' %>" data-rank="<%= index + 1 %>">
+            <div class="rank-badge"><%= index + 1 %></div>
+
+            <div style="display:flex; align-items:center; gap:16px; margin-left: 16px;">
+              <div class="user-avatar"><i class="fas fa-user"></i></div>
+
+              <div style="flex:1;">
+                <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+                  <h4 style="margin:0; font-size:18px; font-weight:600;">
+                    <%= u.name %>
+                    <% if (index === 0) { %>
+                      <i class="fas fa-fire" style="color:#ec4899; margin-left:6px;"></i>
+                    <% } %>
+                  </h4>
+                  <div style="display:flex; align-items:center; gap:8px;">
+                    <span style="color:#ec4899; font-weight:700; font-size:18px;"><%= u.currentStreak || 0 %> days</span>
+                  </div>
+                </div>
+
+                <div class="streak-visual">
+                  <% for (let i = 0; i < Math.min(u.currentStreak || 0, 20); i++) { %>
+                    <div class="streak-bar" data-index="<%= i %>"></div>
+                  <% } %>
+                  <% if ((u.currentStreak || 0) > 20) { %>
+                    <span style="color:#ec4899; font-size:12px; margin-left:4px;">+<%= (u.currentStreak - 20) %></span>
+                  <% } %>
+                </div>
+
+                <div style="display:flex; gap: 16px; font-size: 14px; color: var(--text-muted);">
+                  <span><i class="fas fa-star"></i> <%= u.xp %> XP</span>
+                  <span><i class="fas fa-calendar-check"></i> <%= Math.floor((u.currentStreak || 0) / 7) %> weeks</span>
+                </div>
+              </div>
+            </div>
+          </li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Entry animation for top 3
+    const topRankers = document.querySelectorAll('.ranking-item[data-rank="1"], .ranking-item[data-rank="2"], .ranking-item[data-rank="3"]');
+    topRankers.forEach((item, idx) => {
+      setTimeout(() => item.style.animation = 'rankingEntry 600ms ease-out forwards', idx * 150);
+    });
+
+    // Animate XP progress
+    document.querySelectorAll('.xp-progress-bar').forEach(bar => {
+      const width = bar.getAttribute('data-width');
+      setTimeout(() => bar.style.width = width + '%', 300);
+    });
+
+    // Animate streak bars
+    document.querySelectorAll('.streak-bar').forEach(bar => {
+      const i = parseInt(bar.getAttribute('data-index') || '0', 10);
+      setTimeout(() => {
+        bar.style.opacity = '1';
+        bar.style.transform = 'scaleY(1)';
+      }, i * 60);
+    });
+  });
+  </script>
+
+<%- include('partials/footer') %>

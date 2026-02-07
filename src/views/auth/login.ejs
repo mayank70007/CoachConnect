@@ -1,0 +1,67 @@
+﻿<%- include('../partials/header') %>
+
+<div style="max-width: 480px; margin: 60px auto; text-align: center;">
+  <div style="margin-bottom: 40px;">
+    <div style="font-size: 4rem; margin-bottom: 16px; color: #6366f1;">
+      <i class="fas fa-sign-in-alt"></i>
+    </div>
+    <h2 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 8px; background: linear-gradient(135deg, #6366f1, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+      Welcome Back
+    </h2>
+    <p style="color: #94a3b8; font-size: 16px;">Sign in to continue your fitness journey</p>
+  </div>
+
+  <form id="login-form" class="form">
+    <label>
+      <i class="fas fa-envelope"></i> Email Address
+      <input type="email" name="email" placeholder="your@email.com" required />
+    </label>
+    <label>
+      <i class="fas fa-lock"></i> Password
+      <input type="password" name="password" placeholder="Enter your password" required />
+    </label>
+    <button class="btn" type="submit" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 8px;">
+      <i class="fas fa-sign-in-alt"></i> Sign In
+    </button>
+  </form>
+  
+  <div style="margin-top: 32px; padding: 24px; background: rgba(255, 255, 255, 0.02); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1);">
+    <p style="color: #94a3b8; margin-bottom: 16px;">Don't have an account?</p>
+    <a href="/auth/register" class="btn secondary" style="padding: 12px 24px;">
+      <i class="fas fa-user-plus"></i> Create Account
+    </a>
+    <div style="margin-top: 12px;">
+      <a href="/auth/register-trainer" style="color: #06b6d4; text-decoration: none;">
+        <i class="fas fa-user-md"></i> Register as trainer
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById('login-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const email = form.querySelector('input[name="email"]').value;
+  const password = form.querySelector('input[name="password"]').value;
+  const res = await fetch('/auth/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, password }) });
+  if (res.ok) {
+    window.location.href = '/dashboard';
+  } else {
+    const data = await res.json().catch(() => ({}));
+    alert(data.error || 'Login failed');
+  }
+});
+
+// logout button handler
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('logout-btn');
+  if (btn) btn.addEventListener('click', async () => {
+    await fetch('/auth/api/logout', { method: 'POST' });
+    try { localStorage.removeItem('token'); } catch {}
+    location.href = '/';
+  });
+});
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,800 @@
+﻿<%- include('partials/header') %>
+
+<script>
+  document.body.dataset.userRole = '<%= currentUser ? currentUser.role : "user" %>';
+</script>
+
+<% if (currentUser && currentUser.role === 'user') { %>
+<!-- User View: Tabs for Chat/Tasks -->
+<div style="max-width: 1200px; margin: 0 auto;">
+  
+  <!-- Tab Navigation -->
+  <div style="margin-bottom: 32px; border-bottom: 2px solid rgba(255, 255, 255, 0.1);">
+    <div style="display: flex; gap: 8px;">
+      <button onclick="switchtraineeTab('chat')" id="trainee-tab-chat" class="trainee-tab active-trainee-tab" style="padding: 16px 32px; background: linear-gradient(135deg, #10b981, #06b6d4); color: white; border: none; border-radius: 12px 12px 0 0; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 1rem;">
+        <i class="fas fa-comments"></i> Consultations
+      </button>
+      <button onclick="switchtraineeTab('tasks')" id="trainee-tab-tasks" class="trainee-tab" style="padding: 16px 32px; background: rgba(255, 255, 255, 0.05); color: #94a3b8; border: none; border-radius: 12px 12px 0 0; font-weight: 600; cursor: pointer; transition: all 0.3s ease; font-size: 1rem; position: relative;">
+        <i class="fas fa-tasks"></i> My Tasks
+        <span id="tasks-badge" style="display: none; position: absolute; top: 8px; right: 8px; background: #ef4444; color: white; padding: 2px 6px; border-radius: 50%; font-size: 0.7rem; font-weight: 700; min-width: 18px; height: 18px; align-items: center; justify-content: center;"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Chat Tab Content -->
+  <div id="trainee-content-chat" class="trainee-tab-content">
+    <!-- My Subscriptions Section -->
+    <div style="margin-bottom: 48px;">
+      <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 8px; background: linear-gradient(135deg, #10b981, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        <i class="fas fa-crown"></i> My Subscriptions
+      </h2>
+      <p style="color: #94a3b8; font-size: 1rem; margin-bottom: 24px;">Active consultations with your trainers</p>
+      
+      <div id="my-subscriptions">
+        <div style="text-align: center; padding: 40px; color: #94a3b8; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;">
+          <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 12px;"></i>
+          <p>Loading subscriptions...</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- All trainers Section -->
+    <div style="margin-bottom: 32px;">
+      <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 8px; background: linear-gradient(135deg, #10b981, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        <i class="fas fa-user-md"></i> Consult with trainers
+      </h2>
+      <p style="color: #94a3b8; font-size: 1rem;">Browse and subscribe to healthcare professionals</p>
+    </div>
+    
+    <div id="trainers-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-bottom: 32px;">
+      <div style="text-align: center; padding: 40px; color: #94a3b8; grid-column: 1 / -1;">
+        <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 12px;"></i>
+        <p>Loading trainers...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tasks Tab Content -->
+  <div id="trainee-content-tasks" class="trainee-tab-content" style="display: none;">
+    <div style="margin-bottom: 32px;">
+      <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 8px; background: linear-gradient(135deg, #f59e0b, #f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        <i class="fas fa-clipboard-list"></i> My Tasks
+      </h2>
+      <p style="color: #94a3b8; font-size: 1rem;">Tasks assigned by your trainers</p>
+    </div>
+    
+    <!-- Task Stats -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 32px;">
+      <div style="background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(251, 146, 60, 0.1)); border: 2px solid rgba(249, 115, 22, 0.3); border-radius: 16px; padding: 24px; text-align: center;">
+        <i class="fas fa-clock" style="font-size: 2rem; color: #f97316; margin-bottom: 12px;"></i>
+        <div style="font-size: 2rem; font-weight: 700; color: #e2e8f0; margin-bottom: 4px;" id="pending-tasks-count">0</div>
+        <div style="color: #94a3b8; font-size: 0.9rem;">Pending Tasks</div>
+      </div>
+      <div style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.1)); border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 16px; padding: 24px; text-align: center;">
+        <i class="fas fa-check-circle" style="font-size: 2rem; color: #10b981; margin-bottom: 12px;"></i>
+        <div style="font-size: 2rem; font-weight: 700; color: #e2e8f0; margin-bottom: 4px;" id="completed-tasks-count">0</div>
+        <div style="color: #94a3b8; font-size: 0.9rem;">Completed Tasks</div>
+      </div>
+    </div>
+
+    <!-- Pending Tasks -->
+    <div style="margin-bottom: 32px;">
+      <h3 style="font-size: 1.5rem; font-weight: 600; color: #e2e8f0; margin-bottom: 16px;">
+        <i class="fas fa-hourglass-half" style="color: #f97316;"></i> Pending Tasks
+      </h3>
+      <div id="pending-tasks-list" style="display: flex; flex-direction: column; gap: 16px;">
+        <div style="text-align: center; padding: 40px; color: #94a3b8;">
+          <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 12px;"></i>
+          <p>Loading tasks...</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Completed Tasks -->
+    <div>
+      <h3 style="font-size: 1.5rem; font-weight: 600; color: #e2e8f0; margin-bottom: 16px;">
+        <i class="fas fa-check-double" style="color: #10b981;"></i> Completed Tasks
+      </h3>
+      <div id="completed-tasks-list" style="display: flex; flex-direction: column; gap: 16px;">
+        <div style="text-align: center; padding: 40px; color: #94a3b8;">
+          <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 12px;"></i>
+          <p>Loading tasks...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<% } else { %>
+<!-- trainer View: trainee Cards Grid -->
+<div style="max-width: 1200px; margin: 0 auto;">
+  <div style="margin-bottom: 32px;">
+    <h2 style="font-size: 2rem; font-weight: 700; margin-bottom: 8px; background: linear-gradient(135deg, #10b981, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+      <i class="fas fa-users"></i> My trainees
+    </h2>
+    <p style="color: #94a3b8; font-size: 1rem;">Manage your trainees - view profiles, chat, assign tasks, and track progress</p>
+  </div>
+  
+  <div id="trainees-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-bottom: 32px;">
+    <div style="text-align: center; padding: 40px; color: #94a3b8; grid-column: 1 / -1;">
+      <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 12px;"></i>
+      <p>Loading trainees...</p>
+    </div>
+  </div>
+</div>
+
+  </div>
+</div>
+<% } %>
+
+<style>
+@keyframes pulseGlow {
+  0%, 100% {
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 40px rgba(239, 68, 68, 0.9);
+  }
+}
+
+@keyframes slideInNotification {
+  from {
+    transform: translateX(400px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+.notification-highlight {
+  animation: pulseGlow 2s infinite;
+  border: 2px solid #ef4444 !important;
+  background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(239, 68, 68, 0.05)) !important;
+}
+
+.notification-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: #ef4444;
+  color: white;
+  padding: 4px 8px;
+  border-radius: 50%;
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.6);
+  animation: pulseGlow 2s infinite;
+  z-index: 10;
+}
+
+.toast-notification {
+  position: fixed;
+  top: 80px;
+  right: 24px;
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+  color: white;
+  padding: 16px 20px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(239, 68, 68, 0.5);
+  z-index: 10000;
+  animation: slideInNotification 0.4s ease;
+  max-width: 350px;
+  cursor: pointer;
+}
+
+.trainer-card {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), rgba(6, 182, 212, 0.05));
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  border-radius: 16px;
+  padding: 24px;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: relative;
+}
+
+.trainer-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 32px rgba(16, 185, 129, 0.2);
+  border-color: rgba(16, 185, 129, 0.4);
+}
+
+.trainer-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.trainer-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3);
+}
+
+.trainer-info {
+  flex: 1;
+}
+
+.trainer-name {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  margin-bottom: 4px;
+}
+
+.trainer-specialty {
+  color: #10b981;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.chat-trainer-btn {
+  width: 100%;
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 1rem;
+}
+
+.chat-trainer-btn:hover {
+  transform: scale(1.02);
+  box-shadow: 0 4px 16px rgba(16, 185, 129, 0.4);
+}
+
+<style>
+.contact-item {
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.contact-item:hover {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: rgba(16, 185, 129, 0.3);
+  transform: translateX(4px);
+}
+
+.contact-item.active {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2));
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+.contact-avatar {
+  width: 45px;
+  height: 45px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.contact-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.contact-name {
+  font-weight: 600;
+  color: #e2e8f0;
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.contact-specialty {
+  font-size: 0.875rem;
+  color: #94a3b8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chat-message {
+  display: flex;
+  gap: 12px;
+  animation: fadeInUp 0.3s ease;
+}
+
+.chat-message.sent {
+  flex-direction: row-reverse;
+}
+
+.message-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.chat-message.sent .message-avatar {
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+}
+
+.message-content {
+  max-width: 65%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.chat-message.sent .message-content {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2));
+  border-color: rgba(16, 185, 129, 0.3);
+}
+
+.message-text {
+  color: #e2e8f0;
+  word-wrap: break-word;
+  line-height: 1.5;
+  margin-bottom: 6px;
+}
+
+.message-time {
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+@keyframes fadeInUp {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+#contacts-list::-webkit-scrollbar,
+#chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+#contacts-list::-webkit-scrollbar-track,
+#chat-messages::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+#contacts-list::-webkit-scrollbar-thumb,
+#chat-messages::-webkit-scrollbar-thumb {
+  background: rgba(16, 185, 129, 0.3);
+  border-radius: 3px;
+}
+
+#contacts-list::-webkit-scrollbar-thumb:hover,
+#chat-messages::-webkit-scrollbar-thumb:hover {
+  background: rgba(16, 185, 129, 0.5);
+}
+
+#chat-message-input:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(16, 185, 129, 0.4);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+#send-message-btn:hover:not(:disabled) {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+}
+
+#send-message-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+</style>
+
+<% if (currentUser && currentUser.role !== 'trainer') { %>
+<script>
+// Load trainers list for regular users
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// Update task badge count
+function updateTaskBadge(count) {
+  const badge = document.getElementById('tasks-badge');
+  if (badge) {
+    if (count > 0) {
+      badge.textContent = count;
+      badge.style.display = 'flex';
+    } else {
+      badge.style.display = 'none';
+    }
+  }
+}
+
+// Switch trainee tabs
+function switchtraineeTab(tab) {
+  // Update tab buttons
+  document.querySelectorAll('.trainee-tab').forEach(btn => {
+    btn.style.background = 'rgba(255, 255, 255, 0.05)';
+    btn.style.color = '#94a3b8';
+  });
+  
+  const activeTab = document.getElementById('trainee-tab-' + tab);
+  if (activeTab) {
+    activeTab.style.background = 'linear-gradient(135deg, #10b981, #06b6d4)';
+    activeTab.style.color = 'white';
+  }
+  
+  // Hide task badge when tasks tab is clicked
+  if (tab === 'tasks') {
+    const badge = document.getElementById('tasks-badge');
+    if (badge) {
+      badge.style.display = 'none';
+    }
+  }
+  
+  // Update content
+  document.querySelectorAll('.trainee-tab-content').forEach(content => {
+    content.style.display = 'none';
+  });
+  
+  const activeContent = document.getElementById('trainee-content-' + tab);
+  if (activeContent) {
+    activeContent.style.display = 'block';
+  }
+  
+  // Load tasks if tasks tab
+  if (tab === 'tasks') {
+    loadtraineeTasks();
+  }
+}
+
+// Load trainee tasks
+async function loadtraineeTasks() {
+  try {
+    const token = document.cookie.split('; ').find(row => row.startsWith('auth_token='))?.split('=')[1];
+    const response = await fetch('/chat/my-tasks', {
+      headers: { 'Authorization': 'Bearer ' + token },
+      credentials: 'include'
+    });
+    
+    if (response.ok) {
+      const data = await response.json();
+      const pendingTasks = data.tasks.filter(t => !t.taskCompleted);
+      const completedTasks = data.tasks.filter(t => t.taskCompleted);
+      
+      // Update counts
+      document.getElementById('pending-tasks-count').textContent = pendingTasks.length;
+      document.getElementById('completed-tasks-count').textContent = completedTasks.length;
+      
+      // Update task badge on tab
+      updateTaskBadge(pendingTasks.length);
+      
+      // Render pending tasks
+      const pendingList = document.getElementById('pending-tasks-list');
+      if (pendingTasks.length === 0) {
+        pendingList.innerHTML = '<div style="text-align: center; padding: 40px; color: #64748b; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;"><i class="fas fa-check-circle" style="font-size: 2rem; opacity: 0.3; margin-bottom: 12px;"></i><p>No pending tasks!</p></div>';
+      } else {
+        pendingList.innerHTML = pendingTasks.map(task => {
+          const time = new Date(task.createdAt).toLocaleDateString();
+          return `
+            <div style="background: rgba(255, 255, 255, 0.02); border-left: 4px solid #f97316; border-radius: 12px; padding: 20px; transition: all 0.3s ease;" onmouseenter="this.style.background='rgba(255, 255, 255, 0.05)'" onmouseleave="this.style.background='rgba(255, 255, 255, 0.02)'">
+              <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+                <div style="flex: 1;">
+                  <div style="color: #f97316; font-size: 0.85rem; margin-bottom: 8px;"><i class="fas fa-user-md"></i> Assigned by: ${escapeHtml(task.sender.name)}</div>
+                  <div style="color: #e2e8f0; font-size: 1.1rem; font-weight: 600; margin-bottom: 8px;">${escapeHtml(task.message)}</div>
+                  <div style="color: #64748b; font-size: 0.85rem;"><i class="fas fa-calendar"></i> ${time}</div>
+                </div>
+              </div>
+              <button onclick="marktraineeTaskComplete('${task._id}')" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #10b981, #06b6d4); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                <i class="fas fa-check-circle"></i> Mark as Complete
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+      
+      // Render completed tasks
+      const completedList = document.getElementById('completed-tasks-list');
+      if (completedTasks.length === 0) {
+        completedList.innerHTML = '<div style="text-align: center; padding: 40px; color: #64748b; background: rgba(255, 255, 255, 0.02); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 16px;"><i class="fas fa-clipboard-check" style="font-size: 2rem; opacity: 0.3; margin-bottom: 12px;"></i><p>No completed tasks yet</p></div>';
+      } else {
+        completedList.innerHTML = completedTasks.map(task => {
+          const time = new Date(task.createdAt).toLocaleDateString();
+          return `
+            <div style="background: rgba(16, 185, 129, 0.05); border-left: 4px solid #10b981; border-radius: 12px; padding: 20px; opacity: 0.8;">
+              <div style="color: #10b981; font-size: 0.85rem; margin-bottom: 8px;"><i class="fas fa-user-md"></i> Assigned by: ${escapeHtml(task.sender.name)}</div>
+              <div style="color: #e2e8f0; font-size: 1.1rem; font-weight: 600; margin-bottom: 8px;">${escapeHtml(task.message)}</div>
+              <div style="color: #64748b; font-size: 0.85rem;"><i class="fas fa-calendar"></i> ${time}</div>
+              <div style="margin-top: 12px; padding: 8px 16px; background: rgba(16, 185, 129, 0.2); border-radius: 8px; display: inline-block; color: #10b981; font-weight: 600;">
+                <i class="fas fa-check-double"></i> Completed
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  } catch (error) {
+    console.error('Error loading tasks:', error);
+  }
+}
+
+// Mark trainee task as complete
+async function marktraineeTaskComplete(taskId) {
+  try {
+    const token = document.cookie.split('; ').find(row => row.startsWith('auth_token='))?.split('=')[1];
+    const response = await fetch('/chat/task/' + taskId + '/complete', {
+      method: 'PUT',
+      headers: { 'Authorization': 'Bearer ' + token },
+      credentials: 'include'
+    });
+    
+    if (response.ok) {
+      // Show success message
+      const successHTML = `
+        <div id="task-success-toast" style="position: fixed; top: 24px; right: 24px; background: linear-gradient(135deg, #10b981, #06b6d4); color: white; padding: 20px 24px; border-radius: 12px; box-shadow: 0 8px 24px rgba(16, 185, 129, 0.4); z-index: 10001; display: flex; align-items: center; gap: 12px; animation: slideIn 0.3s ease;">
+          <i class="fas fa-check-circle" style="font-size: 24px;"></i>
+          <div>
+            <p style="margin: 0; font-weight: 700; font-size: 1rem;">Task Completed!</p>
+            <p style="margin: 4px 0 0 0; font-size: 0.875rem; opacity: 0.9;">Great job on completing this task</p>
+          </div>
+        </div>
+      `;
+      document.body.insertAdjacentHTML('beforeend', successHTML);
+      
+      setTimeout(() => {
+        const toast = document.getElementById('task-success-toast');
+        if (toast) toast.remove();
+      }, 3000);
+      
+      // Reload tasks
+      loadtraineeTasks();
+    } else {
+      alert('Failed to mark task as complete');
+    }
+  } catch (error) {
+    console.error('Error marking task complete:', error);
+    alert('Error marking task as complete');
+  }
+}
+
+function openChat(trainerId, trainerName) {
+  // Create chat modal
+  const modal = document.createElement('div');
+  modal.id = 'chat-modal';
+  modal.style.cssText = 'position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.8); z-index: 9999; display: flex; align-items: center; justify-content: center; padding: 20px;';
+  
+  modal.innerHTML = `
+    <div style="background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid rgba(16, 185, 129, 0.2); border-radius: 16px; width: 100%; max-width: 900px; max-height: 90vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+      <div style="padding: 20px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: space-between; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.1));">
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #06b6d4); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold;">
+            ${trainerName.charAt(0).toUpperCase()}
+          </div>
+          <div>
+            <div style="font-size: 1.1rem; font-weight: 600; color: #e2e8f0;">${trainerName}</div>
+            <div style="font-size: 0.85rem; color: #94a3b8;"><i class="fas fa-circle" style="color: #10b981; font-size: 8px;"></i> Online</div>
+          </div>
+        </div>
+        <button onclick="closeChat()" style="background: none; border: none; color: #94a3b8; font-size: 1.5rem; cursor: pointer; padding: 8px; transition: color 0.3s;">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div id="modal-chat-messages" style="flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px;"></div>
+      <div style="padding: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1);">
+        <div style="display: flex; gap: 12px;">
+          <input type="text" id="modal-message-input" placeholder="Type your message..." style="flex: 1; padding: 12px 20px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; color: #e2e8f0; outline: none;" />
+          <button id="modal-send-btn" style="width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #06b6d4); color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  document.body.appendChild(modal);
+  
+  // Load chat with this trainer
+  window.currentModaltrainerId = trainerId;
+  loadModalChat(trainerId);
+  initializeModalChat(trainerId);
+  
+  const input = document.getElementById('modal-message-input');
+  const sendBtn = document.getElementById('modal-send-btn');
+  
+  sendBtn.onclick = () => sendModalMessage(trainerId);
+  input.onkeypress = (e) => {
+    if (e.key === 'Enter') sendModalMessage(trainerId);
+  };
+}
+
+function closeChat() {
+  const modal = document.getElementById('chat-modal');
+  if (modal) modal.remove();
+  if (window.modalSocket) {
+    window.modalSocket.disconnect();
+    window.modalSocket = null;
+  }
+}
+
+async function loadModalChat(trainerId) {
+  const container = document.getElementById('modal-chat-messages');
+  container.innerHTML = '<div style="text-align:center;color:#94a3b8;"><i class="fas fa-spinner fa-spin"></i> Loading...</div>';
+  
+  try {
+    const token = document.cookie.split('; ').find(row => row.startsWith('auth_token='))?.split('=')[1];
+    const response = await fetch('/chat/history/' + trainerId, {
+      headers: { 'Authorization': 'Bearer ' + token },
+      credentials: 'include'
+    });
+    
+    if (response.ok) {
+      const data = await response.json();
+      const messages = data.messages || [];
+      
+      if (messages.length === 0) {
+        container.innerHTML = '<div style="text-align:center;color:#64748b;padding:40px;"><i class="fas fa-comments" style="font-size:2rem;opacity:0.3;margin-bottom:12px;"></i><p>No messages yet. Start the conversation!</p></div>';
+      } else {
+        container.innerHTML = '';
+        messages.forEach(msg => displayModalMessage(msg));
+      }
+    }
+  } catch (error) {
+    console.error('Error loading chat:', error);
+  }
+}
+
+function displayModalMessage(message) {
+  const container = document.getElementById('modal-chat-messages');
+  const isSent = message.sender._id !== window.currentModaltrainerId;
+  const time = new Date(message.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  
+  const msgDiv = document.createElement('div');
+  msgDiv.style.cssText = 'display: flex; gap: 12px; align-items: flex-start;' + (isSent ? ' flex-direction: row-reverse; text-align: right;' : '');
+  
+  let messageContent = '<div style="width: 36px; height: 36px; border-radius: 50%; background: linear-gradient(135deg, ' + (isSent ? '#10b981, #06b6d4' : '#6366f1, #8b5cf6') + '); display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; font-size: 14px; flex-shrink: 0;">' +
+      message.sender.name.charAt(0).toUpperCase() +
+    '</div>' +
+    '<div style="flex: 1; max-width: 70%;">' +
+      '<div style="background: ' + (isSent ? 'linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2))' : 'rgba(255, 255, 255, 0.05)') + '; padding: 12px 16px; border-radius: 12px; color: #e2e8f0; word-wrap: break-word;' + (message.isTask ? ' border-left: 3px solid #f59e0b;' : '') + '">' +
+        escapeHtml(message.message);
+  
+  // Add task completion button for received tasks
+  if (message.isTask && !isSent && !message.taskCompleted) {
+    messageContent += '<button onclick="markTaskComplete(\'' + message._id + '\')" style="margin-top: 12px; width: 100%; padding: 8px 16px; background: linear-gradient(135deg, #10b981, #06b6d4); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;"><i class="fas fa-check-circle"></i> Mark as Done</button>';
+  } else if (message.isTask && message.taskCompleted) {
+    messageContent += '<div style="margin-top: 8px; padding: 6px 12px; background: rgba(16, 185, 129, 0.2); border-radius: 6px; font-size: 0.85rem; color: #10b981; display: inline-block;"><i class="fas fa-check-circle"></i> Completed</div>';
+  }
+  
+  messageContent += '</div>' +
+      '<div style="font-size: 0.75rem; color: #64748b; margin-top: 4px; padding: 0 4px;">' + time + '</div>' +
+    '</div>';
+  
+  msgDiv.innerHTML = messageContent;
+  container.appendChild(msgDiv);
+  container.scrollTop = container.scrollHeight;
+}
+
+function initializeModalChat(trainerId) {
+  const token = document.cookie.split('; ').find(row => row.startsWith('auth_token='))?.split('=')[1];
+  if (!token) return;
+  
+  window.modalSocket = io('http://localhost:3000', {
+    auth: { token },
+    transports: ['websocket', 'polling']
+  });
+  
+  window.modalSocket.on('connect', () => {
+    window.modalSocket.emit('join_chat', trainerId);
+  });
+  
+  window.modalSocket.on('receive_message', (message) => {
+    if (message.sender._id === trainerId || message.receiver._id === trainerId) {
+      displayModalMessage(message);
+    }
+  });
+}
+
+function sendModalMessage(trainerId) {
+  const input = document.getElementById('modal-message-input');
+  const message = input.value.trim();
+  
+  if (!message || !window.modalSocket || !window.modalSocket.connected) return;
+  
+  window.modalSocket.emit('send_message', {
+    receiverId: trainerId,
+    message: message
+  });
+  
+  input.value = '';
+}
+
+async function markTaskComplete(messageId) {
+  try {
+    const token = document.cookie.split('; ').find(row => row.startsWith('auth_token='))?.split('=')[1];
+    const response = await fetch('/chat/task/' + messageId + '/complete', {
+      method: 'PUT',
+      headers: {
+        'Authorization': 'Bearer ' + token
+      },
+      credentials: 'include'
+    });
+    
+    if (response.ok) {
+      const data = await response.json();
+      // Reload the chat to show updated status
+      loadModalChat(window.currentModaltrainerId);
+    } else {
+      alert('Failed to mark task as complete');
+    }
+  } catch (error) {
+    console.error('Error marking task complete:', error);
+    alert('Error marking task as complete');
+  }
+}
+</script>
+<% } %>
+
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script src="/static/js/chat.js"></script>
+<script>
+// Initialize socket connection and load contacts on page load
+document.addEventListener('DOMContentLoaded', () => {
+  initializeChat();
+  loadContacts();
+});
+</script>
+
+<%- include('partials/footer') %>

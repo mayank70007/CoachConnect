@@ -1,0 +1,76 @@
+﻿<%- include('partials/header') %>
+
+<div class="container mt-4">
+  <h2>Log a New Workout</h2>
+
+  <form action="/workouts/log" method="POST" class="card" style="padding:16px; border-radius:12px;">
+    <div class="mb-3">
+      <label for="type" class="form-label">Workout Type</label>
+      <div class="select-wrap">
+      <select class="form-control select-fancy caret" id="type" name="type" required>
+        <option value="">Select workout</option>
+        <option>Running</option>
+        <option>Walking</option>
+        <option>Yoga</option>
+        <option>HIIT</option>
+        <option>Cycling</option>
+        <option>Swimming</option>
+        <option>Strength Training</option>
+        <option>Sports</option>
+        <option>Other</option>
+      </select>
+      <span class="select-icon"><i class="fas fa-chevron-down"></i></span>
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="mb-3">
+        <label for="duration" class="form-label">Duration (minutes)</label>
+        <input type="number" class="form-control" id="duration" name="duration" min="0" placeholder="e.g., 30">
+      </div>
+      <div class="mb-3">
+        <label for="calories" class="form-label">Calories Burned</label>
+        <input type="number" class="form-control" id="calories" name="calories" min="0" placeholder="e.g., 250">
+      </div>
+    </div>
+
+    <div class="grid two">
+      <div class="mb-3">
+        <label for="date" class="form-label">Date</label>
+        <input type="date" class="form-control" id="date" name="date" required>
+      </div>
+      <div class="mb-3">
+        <label class="form-label">XP (calculated)</label>
+        <div id="xpPreview" class="card" style="padding:10px;">0 XP</div>
+      </div>
+    </div>
+
+    <div class="mb-3">
+      <label for="notes" class="form-label">Notes (optional)</label>
+      <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="e.g., Felt strong today!"></textarea>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Log Workout</button>
+  </form>
+</div>
+
+<script>
+  (function(){
+    const calories = document.getElementById('calories');
+    const duration = document.getElementById('duration');
+    const xpPreview = document.getElementById('xpPreview');
+    function updateXP(){
+      const cal = parseInt(calories.value||'0',10);
+      const dur = parseInt(duration.value||'0',10);
+      let xp = 0;
+      if (cal > 0){ xp = Math.max(1, Math.round(cal/100)); }
+      else if (dur > 0){ xp = Math.ceil(dur/30)*10; }
+      xpPreview.textContent = xp + ' XP';
+    }
+    calories.addEventListener('input', updateXP);
+    duration.addEventListener('input', updateXP);
+    updateXP();
+  })();
+</script>
+
+<%- include('partials/footer') %>

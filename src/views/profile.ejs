@@ -1,0 +1,67 @@
+﻿<%- include('partials/header') %>
+
+<h1 class="page-title"><i class="fas fa-user-circle"></i> Your Profile</h1>
+
+<div class="grid two">
+  <div class="card">
+    <h3 class="card-title"><i class="fas fa-id-badge"></i> Overview</h3>
+    <div style="display:flex; gap:16px; align-items:center;">
+      <div class="user-avatar" style="width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-size:28px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,0.2);overflow:hidden;border:2px solid #22d3ee;">
+        <% if (currentUser && currentUser.avatarUrl) { %>
+          <img src="<%= currentUser.avatarUrl %>" alt="avatar" style="width:100%;height:100%;object-fit:cover;"/>
+        <% } else { %>
+          <%= (currentUser?.name || 'U').charAt(0).toUpperCase() %>
+        <% } %>
+      </div>
+      <div>
+        <div style="font-size:20px;color:#fff;font-weight:700;">Hello, <%= currentUser?.name %> 👋</div>
+        <div style="color:#94a3b8">Joined <%= new Date(currentUser.createdAt).toDateString() %></div>
+        <div style="margin-top:8px;display:flex;gap:12px;color:#94a3b8;">
+          <span><i class="fas fa-trophy" style="color:#f59e0b"></i> <%= currentUser.xp %> XP</span>
+          <span><i class="fas fa-fire" style="color:#ec4899"></i> Streak <%= currentUser.currentStreak %> days</span>
+          <span><i class="fas fa-medal" style="color:#22d3ee"></i> Longest <%= currentUser.longestStreak %> days</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title"><i class="fas fa-pen"></i> Edit profile</h3>
+  <form class="form" action="/profile" method="POST" enctype="multipart/form-data">
+      <div class="form-group">
+        <label for="name">Display name</label>
+        <input type="text" id="name" name="name" value="<%= currentUser?.name %>" required />
+      </div>
+      <div class="form-group">
+        <label for="avatar">Avatar image (PNG/JPG/WebP, max 2MB)</label>
+        <input type="file" id="avatar" name="avatar" accept="image/*" />
+      </div>
+      <button class="btn" type="submit"><i class="fas fa-save"></i> Save</button>
+    </form>
+  </div>
+
+  <div class="card" style="border-color: rgba(239,68,68,0.35);">
+    <h3 class="card-title" style="color:#fca5a5;"><i class="fas fa-user-slash"></i> Danger Zone</h3>
+    <p style="color:#fca5a5; margin-bottom: 10px;">This will permanently delete your account and all your workouts and task history.</p>
+    <form action="/profile/delete" method="POST" onsubmit="return confirm('Are you sure you want to permanently delete your account? This cannot be undone.');">
+      <button class="btn danger" type="submit"><i class="fas fa-trash"></i> Delete Account</button>
+    </form>
+  </div>
+</div>
+
+<script>
+  // subtle pop-in animations
+  document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.card').forEach((c, i) => {
+      c.style.opacity = 0;
+      c.style.transform = 'translateY(10px)';
+      setTimeout(() => {
+        c.style.transition = 'all .5s ease';
+        c.style.opacity = 1;
+        c.style.transform = 'translateY(0)';
+      }, 100 * i);
+    });
+  });
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,37 @@
+{
+  "name": "gamified-fitness-tracker",
+  "version": "1.0.0",
+  "description": "Gamified Fitness Tracker backend with EJS frontend (Node.js, Express, MongoDB, JWT)",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "nodemon src/server.js"
+  },
+  "keywords": [
+    "fitness",
+    "express",
+    "mongodb",
+    "ejs",
+    "jwt"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "bcrypt": "^5.1.1",
+    "dayjs": "^1.11.18",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "method-override": "^3.0.0",
+    "mongoose": "^8.6.3",
+    "morgan": "^1.10.0",
+    "multer": "^2.0.2",
+    "redis": "^5.10.0",
+    "socket.io": "^4.8.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
+}

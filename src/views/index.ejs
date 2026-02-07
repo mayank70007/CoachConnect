@@ -1,0 +1,55 @@
+﻿<%- include('partials/header') %>
+
+<div style="text-align: center; padding: 60px 0;">
+  <div style="margin-bottom: 40px;">
+    <h1 style="font-size: 4rem; font-weight: 800; margin-bottom: 16px; background: linear-gradient(135deg, #6366f1, #ec4899, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+      Welcome to FitQuest Pro
+    </h1>
+    <p style="font-size: 1.5rem; color: #94a3b8; max-width: 600px; margin: 0 auto; line-height: 1.6;">
+      Transform your fitness journey with gamified workouts, XP rewards, and competitive leaderboards
+    </p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin: 48px 0; max-width: 800px; margin-left: auto; margin-right: auto;">
+    <div class="card" style="text-align: center; padding: 32px;">
+      <div style="font-size: 3rem; margin-bottom: 16px; color: #10b981;">
+        <i class="fas fa-chart-line"></i>
+      </div>
+      <h3 style="margin-bottom: 12px; color: #fff;">Track Progress</h3>
+      <p style="color: #94a3b8; font-size: 14px;">Monitor your workouts and earn XP for every session</p>
+    </div>
+    
+    <div class="card" style="text-align: center; padding: 32px;">
+      <div style="font-size: 3rem; margin-bottom: 16px; color: #ec4899;">
+        <i class="fas fa-fire"></i>
+      </div>
+      <h3 style="margin-bottom: 12px; color: #fff;">Build Streaks</h3>
+      <p style="color: #94a3b8; font-size: 14px;">Maintain consecutive workout days to boost your ranking</p>
+    </div>
+    
+    <div class="card" style="text-align: center; padding: 32px;">
+      <div style="font-size: 3rem; margin-bottom: 16px; color: #06b6d4;">
+        <i class="fas fa-trophy"></i>
+      </div>
+      <h3 style="margin-bottom: 12px; color: #fff;">Compete</h3>
+      <p style="color: #94a3b8; font-size: 14px;">Climb the leaderboards and earn achievement badges</p>
+    </div>
+  </div>
+
+  <div style="margin-top: 48px;">
+    <a class="btn" href="/auth/register" style="margin: 8px; padding: 16px 32px; font-size: 18px;">
+      <i class="fas fa-rocket"></i> Start Your Journey
+    </a>
+    <a class="btn secondary" href="/auth/login" style="margin: 8px; padding: 16px 32px; font-size: 18px;">
+      <i class="fas fa-sign-in-alt"></i> Login
+    </a>
+  </div>
+  
+  <div style="margin-top: 40px;">
+    <a class="btn" href="/leaderboard" style="background: linear-gradient(135deg, #f59e0b, #d97706); padding: 12px 24px;">
+      <i class="fas fa-crown"></i> View Leaderboard
+    </a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

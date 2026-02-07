@@ -1,0 +1,48 @@
+﻿<%- include('partials/header') %>
+
+<div class="container">
+  <div class="card" style="margin-bottom: 20px;">
+    <h2 style="margin-bottom: 8px;">Daily Task</h2>
+    <p style="color: var(--text-muted); margin-bottom: 12px;">Complete the daily challenge to boost your streak!</p>
+    <div class="card" style="display:flex; align-items:center; gap:16px;">
+      <div style="flex:1;">
+        <div style="font-weight:700; font-size: 18px;"><%= dailyTask.title %></div>
+        <div style="color: var(--text-muted); font-size: 14px; margin-top: 4px;"><%= dailyTask.description %></div>
+        <div style="margin-top: 8px; color:#a5f3fc;">Reward: <strong><%= dailyTask.xp %> XP</strong></div>
+      </div>
+      <form action="/tasks/complete" method="POST">
+        <input type="hidden" name="key" value="<%= dailyTask.key %>" />
+        <% if (completedKeys.has(dailyTask.key)) { %>
+          <button class="btn success" type="button" disabled>Completed Today</button>
+        <% } else { %>
+          <button class="btn" type="submit"><i class="fas fa-check"></i> Mark Done</button>
+        <% } %>
+      </form>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-bottom: 10px;">All Tasks</h3>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap: 16px;">
+      <% tasks.forEach(t => { %>
+        <div class="card" style="padding:16px;">
+          <div style="font-weight:600; margin-bottom: 6px;"><%= t.title %></div>
+          <div style="color: var(--text-muted); font-size: 14px;">
+            <%= t.description %>
+          </div>
+          <div style="margin-top: 8px; color:#fde68a;">Reward: <strong><%= t.xp %> XP</strong></div>
+          <form action="/tasks/complete" method="POST" style="margin-top: 10px;">
+            <input type="hidden" name="key" value="<%= t.key %>" />
+            <% if (completedKeys.has(t.key)) { %>
+              <button class="btn success" type="button" disabled>Completed Today</button>
+            <% } else { %>
+              <button class="btn" type="submit"><i class="fas fa-check"></i> Mark Done</button>
+            <% } %>
+          </form>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

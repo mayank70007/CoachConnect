@@ -1,0 +1,232 @@
+﻿<%- include('partials/header') %>
+
+<!-- trainer Dashboard Header -->
+<div class="greeting-section" style="margin-bottom: 32px; padding: 24px; border-radius: 16px; background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.1)); border: 1px solid rgba(16, 185, 129, 0.2); position: relative; overflow: hidden;">
+  <div style="position: relative; z-index: 1;">
+    <div class="greeting-content" style="display: flex; align-items: center; gap: 20px;">
+      <div class="user-avatar" style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(135deg, #10b981, #06b6d4); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; font-weight: bold; box-shadow: 0 8px 32px rgba(16, 185, 129, 0.3);">
+        <i class="fas fa-user-md"></i>
+      </div>
+      <div class="greeting-text">
+        <h2 style="font-size: 2rem; font-weight: 700; margin: 0; background: linear-gradient(135deg, #10b981, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+          Dr. <%= currentUser ? currentUser.name : 'trainer' %> 👨‍⚕️
+        </h2>
+        <p style="color: #94a3b8; font-size: 16px; margin: 8px 0 0 0;">
+          <i class="fas fa-stethoscope"></i> <%= currentUser && currentUser.specialty ? currentUser.specialty : 'General Practice' %>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Stats for trainer -->
+<div class="stats" style="margin-bottom: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+  <div class="card" style="padding: 20px; text-align: center;">
+    <div class="label" style="color: #94a3b8; margin-bottom: 8px;"><i class="fas fa-users"></i> Total trainees</div>
+    <div class="value" style="font-size: 2rem; font-weight: bold; color: #10b981;" id="total-trainees">0</div>
+  </div>
+  <div class="card" style="padding: 20px; text-align: center;">
+    <div class="label" style="color: #94a3b8; margin-bottom: 8px;"><i class="fas fa-comments"></i> Active Conversations</div>
+    <div class="value" style="font-size: 2rem; font-weight: bold; color: #06b6d4;" id="active-chats">0</div>
+  </div>
+</div>
+
+<!-- trainees List -->
+<div class="card" style="margin-bottom: 32px;">
+  <h3 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 20px; color: #10b981;">
+    <i class="fas fa-users"></i> My trainees
+  </h3>
+  <div id="trainees-list" style="display: grid; gap: 16px;">
+    <div style="text-align: center; padding: 40px; color: #64748b;">
+      <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 12px;"></i>
+      <p>Loading trainees...</p>
+    </div>
+  </div>
+</div>
+
+<style>
+.trainee-card {
+  padding: 20px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  align-items: center;
+}
+
+.trainee-card:hover {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(16, 185, 129, 0.3);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+}
+
+.trainee-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.trainee-info {
+  flex: 1;
+}
+
+.trainee-name {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  margin-bottom: 4px;
+}
+
+.trainee-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 0.875rem;
+  color: #94a3b8;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.chat-button {
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chat-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  // Add event delegation for assign task buttons
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.assign-task-btn')) {
+      const btn = e.target.closest('.assign-task-btn');
+      const traineeId = btn.dataset.traineeId;
+      const traineeName = btn.dataset.traineeName;
+      assignTask(traineeId, traineeName);
+    }
+  });
+  
+  // Fetch all users (trainees)
+  try {
+    const response = await fetch('/chat/users', {
+      headers: {
+        'Authorization': `Bearer ${getCookie('auth_token')}`
+      },
+      credentials: 'include'
+    });
+    
+    if (response.ok) {
+      const data = await response.json();
+      const trainees = data.users || [];
+      
+      document.getElementById('total-trainees').textContent = trainees.length;
+      
+      const traineesList = document.getElementById('trainees-list');
+      
+      if (trainees.length === 0) {
+        traineesList.innerHTML = `
+          <div style="text-align: center; padding: 40px; color: #64748b;">
+            <i class="fas fa-user-friends" style="font-size: 3rem; margin-bottom: 12px; opacity: 0.3;"></i>
+            <p>No trainees yet</p>
+          </div>
+        `;
+      } else {
+        traineesList.innerHTML = trainees.map(trainee => {
+          const lastWorkout = trainee.lastWorkoutDate 
+            ? new Date(trainee.lastWorkoutDate).toLocaleDateString()
+            : 'Never';
+          
+          return `
+            <div class="trainee-card">
+              <div class="trainee-avatar">
+                ${trainee.name.charAt(0).toUpperCase()}
+              </div>
+              <div class="trainee-info">
+                <div class="trainee-name">${trainee.name}</div>
+                <div class="trainee-stats">
+                  <span class="stat-item">
+                    <i class="fas fa-star" style="color: #fbbf24;"></i>
+                    ${trainee.xp} XP
+                  </span>
+                  <span class="stat-item">
+                    <i class="fas fa-fire" style="color: #ef4444;"></i>
+                    ${trainee.currentStreak} day streak
+                  </span>
+                  <span class="stat-item">
+                    <i class="fas fa-dumbbell" style="color: #10b981;"></i>
+                    Last: ${lastWorkout}
+                  </span>
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px;">
+                <button class="assign-task-btn" data-trainee-id="${trainee._id}" data-trainee-name="${escapeHtml(trainee.name)}" style="padding: 10px 16px; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s ease;">
+                  <i class="fas fa-tasks"></i> Assign Task
+                </button>
+                <a href="/chat?userId=${trainee._id}" class="chat-button" style="text-decoration: none;">
+                  <i class="fas fa-comment-medical"></i>
+                  Chat
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  } catch (error) {
+    console.error('Error loading trainees:', error);
+    document.getElementById('trainees-list').innerHTML = `
+      <div style="text-align: center; padding: 40px; color: #ef4444;">
+        <i class="fas fa-exclamation-triangle" style="font-size: 2rem; margin-bottom: 12px;"></i>
+        <p>Error loading trainees</p>
+      </div>
+    `;
+  }
+});
+
+function getCookie(name) {
+  const value = `; ${document.cookie}`;
+  const parts = value.split(`; ${name}=`);
+  if (parts.length === 2) return parts.pop().split(';').shift();
+  return null;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// Assign task to trainee - redirect to chat with modal
+function assignTask(traineeId, traineeName) {
+  window.location.href = `/chat?userId=${traineeId}&assignTask=true&traineeName=${encodeURIComponent(traineeName)}`;
+}
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,1089 @@
+﻿<%- include('partials/header') %>
+
+<style>
+  .tab-container {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  
+  .profile-header {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(6, 182, 212, 0.1));
+    border-radius: 16px;
+    padding: 32px;
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .profile-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    font-size: 40px;
+    flex-shrink: 0;
+    border: 4px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .profile-info h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #e2e8f0;
+  }
+  
+  .profile-stats {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+  }
+  
+  .stat-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .stat-item i {
+    color: #10b981;
+  }
+  
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+    padding-bottom: 0;
+  }
+  
+  .tab-btn {
+    padding: 16px 32px;
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border-bottom: 3px solid transparent;
+    position: relative;
+    top: 2px;
+  }
+  
+  .tab-btn:hover {
+    color: #10b981;
+  }
+  
+  .tab-btn.active {
+    color: #10b981;
+    border-bottom-color: #10b981;
+  }
+  
+  .tab-content {
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  
+  .tab-content.active {
+    display: block;
+  }
+  
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  /* Chat Styles */
+  .chat-container {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    height: calc(100vh - 400px);
+    min-height: 500px;
+  }
+  
+  .chat-box {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .message {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    max-width: 70%;
+  }
+  
+  .message.sent {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+  }
+  
+  .message-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    flex-shrink: 0;
+  }
+  
+  .message.sent .message-avatar {
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+  }
+  
+  .message-content {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .message.sent .message-content {
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(6, 182, 212, 0.2));
+  }
+  
+  .message-content.task {
+    border: 2px solid #f97316;
+    background: rgba(249, 115, 22, 0.1);
+  }
+  
+  .task-header {
+    font-weight: 700;
+    color: #f97316;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .task-title {
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 4px;
+  }
+  
+  .task-priority {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-left: 8px;
+  }
+  
+  .priority-high { background: #ef4444; color: white; }
+  .priority-medium { background: #f59e0b; color: white; }
+  .priority-low { background: #10b981; color: white; }
+  
+  .message-time {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-top: 4px;
+  }
+  
+  .chat-input-area {
+    padding: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.02);
+    display: flex;
+    gap: 12px;
+  }
+  
+  .chat-input-area input {
+    flex: 1;
+    padding: 14px 20px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 24px;
+    color: #e2e8f0;
+    font-size: 14px;
+    outline: none;
+  }
+  
+  .chat-input-area input:focus {
+    border-color: #10b981;
+  }
+  
+  .send-btn {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    color: white;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+  }
+  
+  .send-btn:hover {
+    transform: scale(1.1);
+  }
+  
+  /* Task Form Styles */
+  .task-form {
+    max-width: 600px;
+  }
+  
+  .form-group {
+    margin-bottom: 24px;
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #e2e8f0;
+    font-weight: 600;
+  }
+  
+  .form-group input,
+  .form-group textarea,
+  .form-group select {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    color: #e2e8f0;
+    font-size: 14px;
+    outline: none;
+  }
+  
+  .form-group input:focus,
+  .form-group textarea:focus,
+  .form-group select:focus {
+    border-color: #10b981;
+  }
+  
+  .form-group textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+  
+  .submit-btn {
+    padding: 14px 32px;
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+  
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(16, 185, 129, 0.3);
+  }
+  
+  /* Progress Styles */
+  .progress-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    margin-bottom: 32px;
+  }
+  
+  .progress-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  
+  .progress-card h3 {
+    margin-bottom: 16px;
+    color: #10b981;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  
+  .stat-number {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #e2e8f0;
+    margin-bottom: 8px;
+  }
+  
+  .stat-label {
+    color: #94a3b8;
+    font-size: 0.875rem;
+  }
+  
+  .activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  
+  .activity-item {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .activity-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #10b981, #06b6d4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 20px;
+  }
+  
+  .activity-details {
+    flex: 1;
+    margin-left: 16px;
+  }
+  
+  .activity-name {
+    font-weight: 600;
+    color: #e2e8f0;
+    margin-bottom: 4px;
+  }
+  
+  .activity-date {
+    font-size: 0.875rem;
+    color: #94a3b8;
+  }
+</style>
+
+<div class="tab-container">
+  <!-- trainee Profile Header -->
+  <div class="profile-header">
+    <div class="profile-avatar" id="trainee-avatar">
+      <%= trainee.name.charAt(0).toUpperCase() %>
+    </div>
+    <div class="profile-info" style="flex: 1;">
+      <h1><%= trainee.name %></h1>
+      <p style="color: #94a3b8; margin-bottom: 0;"><i class="fas fa-envelope"></i> <%= trainee.email %></p>
+      <div class="profile-stats">
+        <div class="stat-item">
+          <i class="fas fa-trophy"></i>
+          <span><strong><%= trainee.xp || 0 %></strong> XP</span>
+        </div>
+        <div class="stat-item">
+          <i class="fas fa-fire"></i>
+          <span><strong><%= trainee.currentStreak || 0 %></strong> Day Streak</span>
+        </div>
+        <div class="stat-item">
+          <i class="fas fa-calendar-check"></i>
+          <span>Joined <%= new Date(trainee.createdAt).toLocaleDateString() %></span>
+        </div>
+      </div>
+    </div>
+    <a href="/chat" style="padding: 12px 24px; background: rgba(255, 255, 255, 0.1); color: #e2e8f0; border-radius: 8px; text-decoration: none; transition: all 0.3s ease; border: 1px solid rgba(255, 255, 255, 0.1);">
+      <i class="fas fa-arrow-left"></i> Back to trainees
+    </a>
+  </div>
+  
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="chat">
+      <i class="fas fa-comments"></i> Chat
+    </button>
+    <button class="tab-btn" data-tab="assign">
+      <i class="fas fa-tasks"></i> Assign Task
+    </button>
+    <button class="tab-btn" data-tab="progress">
+      <i class="fas fa-chart-line"></i> Progress Report
+    </button>
+  </div>
+  
+  <!-- Tab Content -->
+  
+  <!-- Chat Tab -->
+  <div class="tab-content active" id="tab-chat">
+    <div class="chat-container">
+      <div class="chat-box">
+        <div class="chat-messages" id="chat-messages">
+          <div style="text-align: center; padding: 40px; color: #94a3b8;">
+            <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 12px;"></i>
+            <p>Loading messages...</p>
+          </div>
+        </div>
+        <div class="chat-input-area">
+          <input 
+            type="text" 
+            id="message-input" 
+            placeholder="Type your message..."
+            autocomplete="off"
+          />
+          <button class="send-btn" id="send-btn">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Assign Task Tab -->
+  <div class="tab-content" id="tab-assign">
+    <div class="card" style="max-width: 600px;">
+      <h2 style="margin-bottom: 24px; color: #10b981;">
+        <i class="fas fa-clipboard-list"></i> Assign New Task
+      </h2>
+      <form id="task-form" class="task-form">
+        <div class="form-group">
+          <label for="task-title"><i class="fas fa-heading"></i> Task Title</label>
+          <input 
+            type="text" 
+            id="task-title" 
+            name="title" 
+            placeholder="e.g., Complete 30-minute cardio workout"
+            required
+          />
+        </div>
+        
+        <div class="form-group">
+          <label for="task-description"><i class="fas fa-align-left"></i> Description</label>
+          <textarea 
+            id="task-description" 
+            name="description" 
+            placeholder="Provide detailed instructions for the task..."
+            required
+          ></textarea>
+        </div>
+        
+        <div class="form-group">
+          <label for="task-priority"><i class="fas fa-flag"></i> Priority</label>
+          <select id="task-priority" name="priority" required>
+            <option value="low">🟢 Low Priority</option>
+            <option value="medium" selected>🟡 Medium Priority</option>
+            <option value="high">🔴 High Priority</option>
+          </select>
+        </div>
+        
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-check"></i> Assign Task to <%= trainee.name %>
+        </button>
+      </form>
+    </div>
+  </div>
+  
+  <!-- Progress Tab -->
+  <div class="tab-content" id="tab-progress">
+    <div class="progress-grid">
+      <div class="progress-card">
+        <h3><i class="fas fa-check-circle"></i> Tasks Completed</h3>
+        <div class="stat-number" id="tasks-completed">-</div>
+        <div class="stat-label">Total tasks finished</div>
+      </div>
+      
+      <div class="progress-card">
+        <h3><i class="fas fa-clock"></i> Pending Tasks</h3>
+        <div class="stat-number" id="tasks-pending">-</div>
+        <div class="stat-label">Awaiting completion</div>
+      </div>
+      
+      <div class="progress-card">
+        <h3><i class="fas fa-comments"></i> Total Messages</h3>
+        <div class="stat-number" id="total-messages">-</div>
+        <div class="stat-label">Chat conversations</div>
+      </div>
+      
+      <div class="progress-card">
+        <h3><i class="fas fa-dumbbell"></i> Workouts Logged</h3>
+        <div class="stat-number" id="workouts-logged">-</div>
+        <div class="stat-label">Exercise sessions</div>
+      </div>
+      
+      <div class="progress-card">
+        <h3><i class="fas fa-fire-alt"></i> Current Streak</h3>
+        <div class="stat-number" id="current-streak"><%= trainee.currentStreak || 0 %></div>
+        <div class="stat-label">Consecutive active days</div>
+      </div>
+      
+      <div class="progress-card">
+        <h3><i class="fas fa-trophy"></i> Total XP</h3>
+        <div class="stat-number" id="total-xp"><%= trainee.xp || 0 %></div>
+        <div class="stat-label">Experience points earned</div>
+      </div>
+    </div>
+    
+    <!-- Monthly Report Chart -->
+    <div class="card" style="margin-bottom: 24px;">
+      <h2 style="margin-bottom: 24px; color: #10b981; display: flex; align-items: center; gap: 8px;">
+        <i class="fas fa-chart-bar"></i> Monthly Report
+      </h2>
+      <canvas id="monthly-chart" style="max-height: 300px;"></canvas>
+    </div>
+    
+    <!-- Tasks Overview -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
+      <div class="card">
+        <h2 style="margin-bottom: 20px; color: #f59e0b; display: flex; align-items: center; gap: 8px;">
+          <i class="fas fa-hourglass-half"></i> Pending Tasks
+        </h2>
+        <div id="pending-tasks-list">
+          <div style="text-align: center; padding: 30px; color: #94a3b8;">
+            <i class="fas fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 8px;"></i>
+            <p>Loading...</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="card">
+        <h2 style="margin-bottom: 20px; color: #10b981; display: flex; align-items: center; gap: 8px;">
+          <i class="fas fa-check-double"></i> Completed Tasks
+        </h2>
+        <div id="completed-tasks-list">
+          <div style="text-align: center; padding: 30px; color: #94a3b8;">
+            <i class="fas fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 8px;"></i>
+            <p>Loading...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="card">
+      <h2 style="margin-bottom: 24px; color: #10b981;">
+        <i class="fas fa-history"></i> Recent Activity
+      </h2>
+      <div class="activity-list" id="activity-list">
+        <div style="text-align: center; padding: 40px; color: #94a3b8;">
+          <i class="fas fa-spinner fa-spin" style="font-size: 2rem; margin-bottom: 12px;"></i>
+          <p>Loading activity...</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const traineeId = '<%= trainee._id %>';
+  let socket;
+  let monthlyChart = null;
+  
+  // Initialize Socket.IO
+  function initSocket() {
+    const token = document.cookie.split('; ').find(row => row.startsWith('auth_token='))?.split('=')[1];
+    socket = io({
+      auth: { token }
+    });
+    
+    socket.on('connect', () => {
+      console.log('Connected to Socket.IO');
+      // Join the chat room with this trainee
+      socket.emit('join_chat', traineeId);
+      
+      // Mark messages as read when opening chat
+      markMessagesAsRead();
+    });
+    
+    // Listen for incoming messages
+    socket.on('receive_message', (message) => {
+      console.log('Received message:', message);
+      if (message.sender._id === traineeId || message.receiver._id === traineeId) {
+        appendMessage(message);
+        
+        // If it's a task, reload progress data if on progress tab
+        if (message.isTask && window.progressLoaded) {
+          loadProgressData();
+        }
+      }
+    });
+    
+    // Listen for task updates (when trainee completes tasks)
+    socket.on('task_update', (data) => {
+      console.log('Task update received:', data);
+      if (data.traineeId === traineeId && window.progressLoaded) {
+        loadProgressData();
+      }
+    });
+    
+    socket.on('connect_error', (error) => {
+      console.error('Socket connection error:', error);
+    });
+  }
+  
+  // Tab switching
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tab = btn.dataset.tab;
+      
+      // Update buttons
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      
+      // Update content
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      
+      // Load data for specific tabs
+      if (tab === 'progress' && !window.progressLoaded) {
+        loadProgressData();
+        window.progressLoaded = true;
+      }
+    });
+  });
+  
+  // Load chat history
+  async function loadChatHistory() {
+    try {
+      const response = await fetch(`/chat/history/${traineeId}`);
+      const data = await response.json();
+      
+      const chatMessages = document.getElementById('chat-messages');
+      chatMessages.innerHTML = '';
+      
+      if (data.success && data.messages.length > 0) {
+        // Filter out task messages - tasks are shown in Progress tab only
+        const chatMessages_filtered = data.messages.filter(msg => !msg.isTask);
+        if (chatMessages_filtered.length > 0) {
+          chatMessages_filtered.forEach(msg => appendMessage(msg, false));
+        } else {
+          chatMessages.innerHTML = `
+            <div style="text-align: center; padding: 40px; color: #94a3b8;">
+              <i class="fas fa-comment-slash" style="font-size: 3rem; opacity: 0.3; margin-bottom: 16px;"></i>
+              <p>No messages yet. Start the conversation!</p>
+            </div>
+          `;
+        }
+      } else {
+        chatMessages.innerHTML = `
+          <div style="text-align: center; padding: 40px; color: #94a3b8;">
+            <i class="fas fa-comment-slash" style="font-size: 3rem; opacity: 0.3; margin-bottom: 16px;"></i>
+            <p>No messages yet. Start the conversation!</p>
+          </div>
+        `;
+      }
+      
+      scrollToBottom();
+    } catch (err) {
+      console.error('Failed to load chat history:', err);
+    }
+  }
+  
+  // Append message to chat (only regular messages, no tasks)
+  function appendMessage(msg, scroll = true) {
+    // Skip task messages - they appear only in Progress tab
+    if (msg.isTask) return;
+    
+    const chatMessages = document.getElementById('chat-messages');
+    
+    // Remove placeholder if exists
+    const placeholder = chatMessages.querySelector('[style*="text-align: center"]');
+    if (placeholder) placeholder.remove();
+    
+    const currentUserId = '<%= currentUser._id %>';
+    const isSent = msg.sender._id ? msg.sender._id === currentUserId : msg.sender === currentUserId;
+    
+    const messageDiv = document.createElement('div');
+    messageDiv.className = `message ${isSent ? 'sent' : ''}`;
+    
+    const avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    avatar.textContent = (msg.sender.name || msg.sender).charAt(0).toUpperCase();
+    
+    const content = document.createElement('div');
+    content.className = 'message-content';
+    content.innerHTML = `<div style="color: #e2e8f0;">${escapeHtml(msg.message)}</div>`;
+    
+    const time = document.createElement('div');
+    time.className = 'message-time';
+    time.textContent = new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    content.appendChild(time);
+    
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(content);
+    chatMessages.appendChild(messageDiv);
+    
+    if (scroll) scrollToBottom();
+  }
+  
+  // Mark messages as read
+  async function markMessagesAsRead() {
+    try {
+      const token = document.cookie.split('; ').find(row => row.startsWith('auth_token='))?.split('=')[1];
+      await fetch(`/chat/read/${traineeId}`, {
+        method: 'PUT',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include'
+      });
+      console.log('Messages marked as read');
+      
+      // Notify other user via socket that messages were read
+      if (socket && socket.connected) {
+        socket.emit('messages_read', { otherUserId: traineeId });
+      }
+    } catch (err) {
+      console.error('Failed to mark messages as read:', err);
+    }
+  }
+  
+  // Send message
+  document.getElementById('send-btn').addEventListener('click', sendMessage);
+  document.getElementById('message-input').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendMessage();
+  });
+  
+  async function sendMessage() {
+    const input = document.getElementById('message-input');
+    const message = input.value.trim();
+    
+    if (!message) return;
+    
+    if (!socket || !socket.connected) {
+      console.error('Socket not connected');
+      alert('Connection error. Please refresh the page.');
+      return;
+    }
+    
+    // Send via socket for real-time delivery
+    socket.emit('send_message', {
+      receiverId: traineeId,
+      message: message
+    });
+    
+    input.value = '';
+  }
+  
+  // Task form submission
+  document.getElementById('task-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const formData = {
+      title: document.getElementById('task-title').value.trim(),
+      description: document.getElementById('task-description').value.trim(),
+      priority: document.getElementById('task-priority').value
+    };
+    
+    if (!formData.title || !formData.description) {
+      alert('Please fill in all fields');
+      return;
+    }
+    
+    try {
+      const response = await fetch(`/chat/history/${traineeId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          message: JSON.stringify(formData),
+          isTask: true
+        })
+      });
+      
+      const data = await response.json();
+      if (data.success) {
+        alert('Task assigned successfully!');
+        document.getElementById('task-form').reset();
+        
+        // Emit socket event to notify trainee in real-time
+        if (socket && socket.connected) {
+          socket.emit('task_assigned', { traineeId: traineeId });
+        }
+        
+        // Reload progress data to show new task
+        if (window.progressLoaded) {
+          loadProgressData();
+        }
+        
+        // Switch to progress tab to show the new task
+        document.querySelector('[data-tab="progress"]').click();
+      }
+    } catch (err) {
+      console.error('Failed to assign task:', err);
+      alert('Failed to assign task');
+    }
+  });
+  
+  // Load progress data
+  async function loadProgressData() {
+    try {
+      const response = await fetch(`/chat/trainee/${traineeId}/progress`);
+      const data = await response.json();
+      
+      if (data.success) {
+        document.getElementById('tasks-completed').textContent = data.progress.tasksCompleted || 0;
+        document.getElementById('tasks-pending').textContent = data.progress.tasksPending || 0;
+        document.getElementById('total-messages').textContent = data.progress.totalMessages || 0;
+        document.getElementById('workouts-logged').textContent = data.progress.workoutsLogged || 0;
+        
+        // Display pending tasks
+        const pendingTasksList = document.getElementById('pending-tasks-list');
+        if (data.progress.pendingTasks && data.progress.pendingTasks.length > 0) {
+          pendingTasksList.innerHTML = data.progress.pendingTasks.map(task => {
+            const taskData = typeof task.message === 'string' ? JSON.parse(task.message) : task.message;
+            return `
+              <div style="background: rgba(249, 115, 22, 0.1); border: 1px solid rgba(249, 115, 22, 0.3); border-radius: 8px; padding: 16px; margin-bottom: 12px;">
+                <div style="font-weight: 600; color: #e2e8f0; margin-bottom: 4px;">${escapeHtml(taskData.title)}</div>
+                <div style="font-size: 0.875rem; color: #cbd5e1; margin-bottom: 8px;">${escapeHtml(taskData.description)}</div>
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <span style="background: ${taskData.priority === 'high' ? '#ef4444' : taskData.priority === 'medium' ? '#f59e0b' : '#10b981'}; padding: 3px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 600; color: white;">${taskData.priority.toUpperCase()}</span>
+                  <span style="font-size: 0.75rem; color: #64748b;">${new Date(task.createdAt).toLocaleDateString()}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          pendingTasksList.innerHTML = `
+            <div style="text-align: center; padding: 30px; color: #94a3b8;">
+              <i class="fas fa-check-circle" style="font-size: 2rem; opacity: 0.3; margin-bottom: 8px;"></i>
+              <p>No pending tasks</p>
+            </div>
+          `;
+        }
+        
+        // Display completed tasks
+        const completedTasksList = document.getElementById('completed-tasks-list');
+        if (data.progress.completedTasks && data.progress.completedTasks.length > 0) {
+          completedTasksList.innerHTML = data.progress.completedTasks.map(task => {
+            const taskData = typeof task.message === 'string' ? JSON.parse(task.message) : task.message;
+            return `
+              <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-radius: 8px; padding: 16px; margin-bottom: 12px;">
+                <div style="font-weight: 600; color: #e2e8f0; margin-bottom: 4px; display: flex; align-items: center; gap: 8px;">
+                  <i class="fas fa-check-circle" style="color: #10b981;"></i>
+                  ${escapeHtml(taskData.title)}
+                </div>
+                <div style="font-size: 0.875rem; color: #cbd5e1; margin-bottom: 8px;">${escapeHtml(taskData.description)}</div>
+                <div style="font-size: 0.75rem; color: #64748b;">
+                  Completed: ${new Date(task.updatedAt).toLocaleDateString()}
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          completedTasksList.innerHTML = `
+            <div style="text-align: center; padding: 30px; color: #94a3b8;">
+              <i class="fas fa-tasks" style="font-size: 2rem; opacity: 0.3; margin-bottom: 8px;"></i>
+              <p>No completed tasks yet</p>
+            </div>
+          `;
+        }
+        
+        // Display recent activity
+        const activityList = document.getElementById('activity-list');
+        if (data.progress.recentActivity && data.progress.recentActivity.length > 0) {
+          activityList.innerHTML = data.progress.recentActivity.map(activity => `
+            <div class="activity-item">
+              <div class="activity-icon">
+                <i class="fas fa-${activity.type === 'workout' ? 'dumbbell' : 'check'}"></i>
+              </div>
+              <div class="activity-details">
+                <div class="activity-name">${escapeHtml(activity.name)}</div>
+                <div class="activity-date">${new Date(activity.date).toLocaleDateString()}</div>
+              </div>
+              ${activity.xp ? `<div style="color: #10b981; font-weight: 600;">+${activity.xp} XP</div>` : ''}
+            </div>
+          `).join('');
+        } else {
+          activityList.innerHTML = `
+            <div style="text-align: center; padding: 40px; color: #94a3b8;">
+              <i class="fas fa-inbox" style="font-size: 3rem; opacity: 0.3; margin-bottom: 16px;"></i>
+              <p>No recent activity</p>
+            </div>
+          `;
+        }
+        
+        // Create monthly report chart
+        createMonthlyChart(data.progress);
+      }
+    } catch (err) {
+      console.error('Failed to load progress:', err);
+    }
+  }
+  
+  function createMonthlyChart(progressData) {
+    const ctx = document.getElementById('monthly-chart');
+    if (!ctx) return;
+    
+    // Destroy existing chart if it exists
+    if (monthlyChart) {
+      monthlyChart.destroy();
+    }
+    
+    // Get last 30 days
+    const days = [];
+    const tasksAssignedData = [];
+    const tasksCompletedData = [];
+    const tasksDiffData = [];
+    
+    for (let i = 29; i >= 0; i--) {
+      const date = new Date();
+      date.setDate(date.getDate() - i);
+      days.push(date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+      const dateKey = date.toISOString().split('T')[0];
+      
+      // Get data from backend
+      const assigned = progressData.dailyTaskStats?.[dateKey]?.assigned || 0;
+      const completed = progressData.dailyTaskStats?.[dateKey]?.completed || 0;
+      const diff = assigned - completed;
+      
+      tasksAssignedData.push(assigned);
+      tasksCompletedData.push(completed);
+      tasksDiffData.push(diff);
+    }
+    
+    monthlyChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: days,
+        datasets: [
+          {
+            label: 'Tasks Assigned',
+            data: tasksAssignedData,
+            borderColor: '#6366f1',
+            backgroundColor: 'rgba(99, 102, 241, 0.1)',
+            tension: 0.4,
+            fill: true
+          },
+          {
+            label: 'Tasks Completed',
+            data: tasksCompletedData,
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            tension: 0.4,
+            fill: true
+          },
+          {
+            label: 'Pending (Difference)',
+            data: tasksDiffData,
+            borderColor: '#f59e0b',
+            backgroundColor: 'rgba(245, 158, 11, 0.1)',
+            tension: 0.4,
+            fill: true
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              color: '#e2e8f0',
+              padding: 15,
+              font: {
+                size: 12,
+                weight: 600
+              }
+            }
+          },
+          tooltip: {
+            mode: 'index',
+            intersect: false,
+            backgroundColor: 'rgba(26, 31, 46, 0.95)',
+            titleColor: '#e2e8f0',
+            bodyColor: '#cbd5e1',
+            borderColor: 'rgba(16, 185, 129, 0.3)',
+            borderWidth: 1,
+            padding: 12,
+            displayColors: true
+          }
+        },
+        scales: {
+          x: {
+            display: true,
+            grid: {
+              color: 'rgba(255, 255, 255, 0.05)',
+              drawBorder: false
+            },
+            ticks: {
+              color: '#94a3b8',
+              maxRotation: 45,
+              minRotation: 45,
+              font: {
+                size: 10
+              }
+            }
+          },
+          y: {
+            display: true,
+            beginAtZero: true,
+            grid: {
+              color: 'rgba(255, 255, 255, 0.05)',
+              drawBorder: false
+            },
+            ticks: {
+              color: '#94a3b8',
+              stepSize: 1,
+              font: {
+                size: 11
+              }
+            }
+          }
+        },
+        interaction: {
+          mode: 'nearest',
+          axis: 'x',
+          intersect: false
+        }
+      }
+    });
+  }
+  
+  function scrollToBottom() {
+    const chatMessages = document.getElementById('chat-messages');
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+  
+  function escapeHtml(text) {
+    const map = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    };
+    return text.replace(/[&<>"']/g, m => map[m]);
+  }
+  
+  // Initialize
+  initSocket();
+  loadChatHistory();
+</script>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,74 @@
+﻿<%- include('../partials/header') %>
+
+<div style="max-width: 480px; margin: 60px auto; text-align: center;">
+  <div style="margin-bottom: 40px;">
+    <div style="font-size: 4rem; margin-bottom: 16px; color: #10b981;">
+      <i class="fas fa-rocket"></i>
+    </div>
+    <h2 style="font-size: 2.5rem; font-weight: 700; margin-bottom: 8px; background: linear-gradient(135deg, #10b981, #06b6d4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">
+      Start Your Journey
+    </h2>
+    <p style="color: #94a3b8; font-size: 16px;">Join thousands of fitness enthusiasts achieving their goals</p>
+  </div>
+
+  <form id="register-form" class="form">
+    <label>
+      <i class="fas fa-user"></i> Full Name
+      <input type="text" name="name" placeholder="Enter your full name" required />
+    </label>
+    <label>
+      <i class="fas fa-envelope"></i> Email Address
+      <input type="email" name="email" placeholder="your@email.com" required />
+    </label>
+    <label>
+      <i class="fas fa-lock"></i> Password
+      <input type="password" name="password" placeholder="Choose a strong password" required minlength="6" />
+    </label>
+    <button class="btn success" type="submit" style="width: 100%; padding: 16px; font-size: 16px; margin-top: 8px;">
+      <i class="fas fa-user-plus"></i> Create My Account
+    </button>
+  </form>
+  
+  <div style="margin-top: 32px; padding: 24px; background: rgba(255, 255, 255, 0.02); border-radius: 12px; border: 1px solid rgba(255, 255, 255, 0.1);">
+    <p style="color: #94a3b8; margin-bottom: 16px;">Already have an account?</p>
+    <a href="/auth/login" class="btn secondary" style="padding: 12px 24px;">
+      <i class="fas fa-sign-in-alt"></i> Sign In
+    </a>
+    <div style="margin-top: 12px;">
+      <a href="/auth/register-trainer" style="color: #06b6d4; text-decoration: none;">Are you a trainer? Register here</a>
+    </div>
+  </div>
+  
+  <div style="margin-top: 24px; font-size: 12px; color: #64748b; line-height: 1.5;">
+    By creating an account, you agree to our Terms of Service and Privacy Policy
+  </div>
+</div>
+
+<script>
+document.getElementById('register-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const form = e.target;
+  const name = form.querySelector('input[name="name"]').value;
+  const email = form.querySelector('input[name="email"]').value;
+  const password = form.querySelector('input[name="password"]').value;
+  const res = await fetch('/auth/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, email, password }) });
+  if (res.ok) {
+    window.location.href = '/dashboard';
+  } else {
+    const data = await res.json().catch(() => ({}));
+    alert(data.error || 'Registration failed');
+  }
+});
+
+// logout button handler on this page too
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('logout-btn');
+  if (btn) btn.addEventListener('click', async () => {
+    await fetch('/auth/api/logout', { method: 'POST' });
+    try { localStorage.removeItem('token'); } catch {}
+    location.href = '/';
+  });
+});
+</script>
+
+<%- include('../partials/footer') %>
